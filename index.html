@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
@@ -31,105 +30,67 @@
       max-width: 520px;
       margin: 0 auto;
     }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0 16px;
-    }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 16px; }
     header h1 { font-size: 1.35rem; font-weight: 700; }
     .refresh-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      cursor: pointer;
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;
     }
-    .add-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .add-bar { display: flex; gap: 8px; margin-bottom: 16px; }
     .add-bar input {
-      flex: 1;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 1rem;
-      text-transform: uppercase;
+      flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 14px; border-radius: 12px; font-size: 1rem; text-transform: uppercase;
     }
     .add-bar button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 0 20px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
+      background: var(--accent); color: #fff; border: none; padding: 0 20px;
+      border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer;
     }
-    .status {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
+    .status { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
     .ticker { font-size: 1.15rem; font-weight: 700; }
-    .name { font-size: 0.8rem; color: var(--muted); margin-top: 2px; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .name {
+      font-size: 0.8rem; color: var(--muted); margin-top: 2px;
+      max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .price-block { text-align: right; }
     .price { font-size: 1.25rem; font-weight: 700; }
     .change { font-size: 0.85rem; font-weight: 600; margin-top: 2px; }
     .up { color: var(--green); }
     .down { color: var(--red); }
-    .actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+
+    .chart-wrap {
       margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px 8px 6px;
+    }
+    .chart-meta {
+      display: flex; justify-content: space-between; font-size: 0.72rem;
+      color: var(--muted); margin-top: 4px; padding: 0 2px;
+    }
+    .chart-empty { font-size: 0.78rem; color: var(--muted); text-align: center; padding: 14px 0; }
+
+    .actions {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
     }
     .btn-sm {
-      background: transparent;
-      border: none;
-      color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 4px 0;
-      cursor: pointer;
+      background: transparent; border: none; color: var(--accent);
+      font-size: 0.85rem; font-weight: 600; padding: 4px 0; cursor: pointer;
     }
     .btn-del { color: var(--muted); }
     .div-panel {
-      display: none;
-      margin-top: 10px;
-      background: #0f172a;
-      border-radius: 10px;
-      padding: 10px;
-      max-height: 220px;
-      overflow-y: auto;
+      display: none; margin-top: 10px; background: #0f172a;
+      border-radius: 10px; padding: 10px; max-height: 220px; overflow-y: auto;
     }
     .div-panel.open { display: block; }
     .div-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      padding: 6px 0;
-      border-bottom: 1px solid #1e293b;
+      display: flex; justify-content: space-between; font-size: 0.85rem;
+      padding: 6px 0; border-bottom: 1px solid #1e293b;
     }
     .div-row:last-child { border-bottom: none; }
     .empty { color: var(--muted); font-size: 0.82rem; padding: 6px 0; }
@@ -150,8 +111,8 @@
   <div id="list"></div>
 
   <script>
-    // === REPLACE WITH YOUR CLOUDFLARE WORKER URL (must end with /?symbol=) ===
-    const PROXY_URL = "https://sweet-band-2391.yon246.workers.dev/?symbol=";
+    // === REPLACE WITH YOUR CLOUDFLARE WORKER URL (must end with /) ===
+    const PROXY_URL = "https://YOUR_WORKER_URL.workers.dev/";
 
     const DEFAULT_TICKERS = ["XWR.SI", "D05.SI", "ES3.SI"];
     let tickers = JSON.parse(localStorage.getItem("sgx_tickers")) || DEFAULT_TICKERS;
@@ -192,23 +153,83 @@
       if (el) el.classList.toggle("open");
     }
 
+    function buildIntradaySvg(points, prevClose, isUp) {
+      if (!points || points.length < 2) {
+        return `<div class="chart-empty">No intraday trades available yet</div>`;
+      }
+      const w = 320, h = 76, pad = 6;
+      const prices = points.map((p) => p.price);
+      const allVals = prevClose ? [...prices, prevClose] : prices;
+      const min = Math.min(...allVals);
+      const max = Math.max(...allVals);
+      const span = max - min || 0.001;
+
+      const xAt = (i) => pad + (i / (points.length - 1)) * (w - pad * 2);
+      const yAt = (v) => pad + ((max - v) / span) * (h - pad * 2);
+
+      const linePts = points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.price).toFixed(1)}`).join(" ");
+      const areaPts = `${pad},${h - pad} ${linePts} ${xAt(points.length - 1).toFixed(1)},${h - pad}`;
+      const color = isUp ? "#22c55e" : "#ef4444";
+      const fill = isUp ? "rgba(34,197,94,0.14)" : "rgba(239,68,68,0.14)";
+      const prevLine = prevClose
+        ? `<line x1="${pad}" y1="${yAt(prevClose).toFixed(1)}" x2="${w - pad}" y2="${yAt(prevClose).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3" />`
+        : "";
+
+      const firstTime = points[0].time;
+      const lastTime = points[points.length - 1].time;
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none">
+          ${prevLine}
+          <polygon points="${areaPts}" fill="${fill}" />
+          <polyline points="${linePts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
+        <div class="chart-meta">
+          <span>${firstTime}</span>
+          <span>L: ${min.toFixed(3)} • H: ${max.toFixed(3)}</span>
+          <span>${lastTime}</span>
+        </div>
+      `;
+    }
+
     async function fetchStock(sym) {
       try {
-        const res = await fetch(`${PROXY_URL}${encodeURIComponent(sym)}&_t=${Date.now()}`, {
-          cache: "no-store"
-        });
-        const json = await res.json();
-        const result = json.chart?.result?.[0];
-        if (!result) throw new Error("Not found");
+        const ts = Date.now();
+        const [intradayRes, divRes] = await Promise.all([
+          fetch(`${PROXY_URL}${encodeURIComponent(sym)}?range=1d&interval=5m&_t=${ts}`, { cache: "no-store" }),
+          fetch(`${PROXY_URL}${encodeURIComponent(sym)}?range=5y&interval=1mo&_t=${ts}`, { cache: "no-store" })
+        ]);
 
-        const meta = result.meta;
+        const intradayJson = await intradayRes.json();
+        const divJson = await divRes.json();
+
+        const intraResult = intradayJson.chart?.result?.[0];
+        if (!intraResult) throw new Error("Not found");
+
+        const meta = intraResult.meta;
         const price = meta.regularMarketPrice ?? meta.previousClose ?? 0;
         const prev = meta.chartPreviousClose ?? meta.previousClose ?? price;
         const diff = price - prev;
         const pct = prev ? (diff / prev) * 100 : 0;
 
-        // Parse dividend history (sorted newest first)
-        const rawDivs = result.events?.dividends || {};
+        // Parse 5-minute intraday bars
+        const timestamps = intraResult.timestamp || [];
+        const closes = intraResult.indicators?.quote?.[0]?.close || [];
+        const points = [];
+        for (let i = 0; i < timestamps.length; i++) {
+          if (closes[i] !== null && closes[i] !== undefined) {
+            points.push({
+              price: closes[i],
+              time: new Date(timestamps[i] * 1000).toLocaleTimeString("en-SG", {
+                hour: "2-digit", minute: "2-digit", hour12: false
+              })
+            });
+          }
+        }
+
+        // Parse dividend history from 5y response
+        const divResult = divJson.chart?.result?.[0];
+        const rawDivs = divResult?.events?.dividends || {};
         const divs = Object.values(rawDivs)
           .sort((a, b) => b.date - a.date)
           .slice(0, 12)
@@ -223,9 +244,11 @@
           name: meta.shortName || meta.longName || sym,
           currency: meta.currency || "SGD",
           price: price.toFixed(3),
+          prevClose: prev,
           diff: diff.toFixed(3),
           pct: pct.toFixed(2),
           isUp: diff >= 0,
+          points,
           divs
         };
       } catch (e) {
@@ -260,6 +283,7 @@
         }
         const cls = d.isUp ? "up" : "down";
         const sign = d.isUp ? "+" : "";
+        const chartHtml = buildIntradaySvg(d.points, d.prevClose, d.isUp);
         const divHtml = d.divs.length
           ? d.divs.map((x) => `<div class="div-row"><span>${x.date}</span><span>${d.currency} ${x.amount}</span></div>`).join("")
           : `<div class="empty">No cash dividends recorded in the last 5 years (e.g. accumulating ETF).</div>`;
@@ -276,6 +300,7 @@
                 <div class="change ${cls}">${sign}${d.diff} (${sign}${d.pct}%)</div>
               </div>
             </div>
+            <div class="chart-wrap">${chartHtml}</div>
             <div class="actions">
               <button class="btn-sm" onclick="toggleDiv('${sym}')">Dividends (${d.divs.length}) ▾</button>
               <button class="btn-sm btn-del" onclick="removeTicker('${sym}')">Remove</button>
