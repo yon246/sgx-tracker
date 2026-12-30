@@ -147,8 +147,8 @@
   <div id="list"></div>
 
   <script>
-    // === REPLACE WITH YOUR CLOUDFLARE WORKER URL ===
-    const PROXY_URL = "https://sweet-band-2391.yon246.workers.dev/?symbol=";
+    // === REPLACE WITH YOUR CLOUDFLARE WORKER URL (must end with /?symbol=) ===
+    const PROXY_URL = "https://YOUR_WORKER_URL.workers.dev/?symbol=";
 
     const DEFAULT_TICKERS = ["XWR.SI", "D05.SI", "ES3.SI"];
     let tickers = JSON.parse(localStorage.getItem("sgx_tickers")) || DEFAULT_TICKERS;
@@ -191,7 +191,9 @@
 
     async function fetchStock(sym) {
       try {
-        const res = await fetch(PROXY_URL + encodeURIComponent(sym));
+        const res = await fetch(`${PROXY_URL}${encodeURIComponent(sym)}&_t=${Date.now()}`, {
+          cache: "no-store"
+        });
         const json = await res.json();
         const result = json.chart?.result?.[0];
         if (!result) throw new Error("Not found");
