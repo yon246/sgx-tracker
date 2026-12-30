@@ -68,6 +68,27 @@
       border-radius: 10px;
       padding: 10px 8px 6px;
     }
+    .tf-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tf-btn {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tf-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
     .chart-meta {
       display: flex; justify-content: space-between; font-size: 0.72rem;
       color: var(--muted); margin-top: 4px; padding: 0 2px;
@@ -112,11 +133,19 @@
 
   <script>
     // === REPLACE WITH YOUR CLOUDFLARE WORKER URL (must end with /) ===
-    const PROXY_URL = "https://YOUR_WORKER_URL.workers.dev/";
+    const PROXY_URL = "https://sweet-band-2391.yon246.workers.dev/";
 
     const DEFAULT_TICKERS = ["XWR.SI", "D05.SI", "ES3.SI"];
     let tickers = JSON.parse(localStorage.getItem("sgx_tickers")) || DEFAULT_TICKERS;
     const stockCache = {};
+
+    const TIMEFRAMES = {
+      "1D": { range: "1d", interval: "5m" },
+      "5D": { range: "5d", interval: "15m" },
+      "1M": { range: "1mo", interval: "1d" },
+      "1Y": { range: "1y", interval: "1wk" }
+    };
+    const selectedTf = {}; // Remembers each card's active timeframe
 
     function saveTickers() {
       localStorage.setItem("sgx_tickers", JSON.stringify(tickers));
@@ -153,9 +182,39 @@
       if (el) el.classList.toggle("open");
     }
 
+    async function setTimeframe(sym, tf) {
+      selectedTf[sym] = tf;
+      await fetchChartOnly(sym, tf);
+    }
+
+    function parsePoints(result, tf) {
+      const timestamps = result?.timestamp || [];
+      const closes = result?.indicators?.quote?.[0]?.close || [];
+      const points = [];
+
+      for (let i = 0; i < timestamps.length; i++) {
+        if (closes[i] !== null && closes[i] !== undefined) {
+          const dt = new Date(timestamps[i] * 1000);
+          let label;
+          if (tf === "1D") {
+            label = dt.toLocaleTimeString("en-SG", { hour: "2-digit", minute: "2-digit", hour12: false });
+          } else if (tf === "5D") {
+            label = dt.toLocaleDateString("en-SG", { weekday: "short" }) + " " +
+                    dt.toLocaleTimeString("en-SG", { hour: "2-digit", minute: "2-digit", hour12: false });
+          } else if (tf === "1M") {
+            label = dt.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
+          } else {
+            label = dt.toLocaleDateString("en-SG", { month: "short", year: "2-digit" });
+          }
+          points.push({ price: closes[i], time: label });
+        }
+      }
+      return points;
+    }
+
     function buildIntradaySvg(points, prevClose, isUp) {
       if (!points || points.length < 2) {
-        return `<div class="chart-empty">No intraday trades available yet</div>`;
+        return `<div class="chart-empty">No trades available for this timeframe</div>`;
       }
       const w = 320, h = 76, pad = 6;
       const prices = points.map((p) => p.price);
@@ -192,40 +251,55 @@
       `;
     }
 
+    async function fetchChartOnly(sym, tf) {
+      const cfg = TIMEFRAMES[tf] || TIMEFRAMES["1D"];
+      if (!stockCache[sym]) return;
+      try {
+        const res = await fetch(
+          `${PROXY_URL}${encodeURIComponent(sym)}?range=${cfg.range}&interval=${cfg.interval}&_t=${Date.now()}`,
+          { cache: "no-store" }
+        );
+        const json = await res.json();
+        const result = json.chart?.result?.[0];
+        if (!result) return;
+
+        const meta = result.meta;
+        const prev = meta.chartPreviousClose ?? meta.previousClose ?? 0;
+        const points = parsePoints(result, tf);
+        const lastPrice = points.length ? points[points.length - 1].price : prev;
+
+        stockCache[sym].points = points;
+        stockCache[sym].chartPrev = prev;
+        stockCache[sym].chartIsUp = lastPrice >= prev;
+        render();
+      } catch (e) {
+        // Keep existing chart on transient network failure
+      }
+    }
+
     async function fetchStock(sym) {
       try {
+        const tf = selectedTf[sym] || "1D";
+        const cfg = TIMEFRAMES[tf];
         const ts = Date.now();
-        const [intradayRes, divRes] = await Promise.all([
-          fetch(`${PROXY_URL}${encodeURIComponent(sym)}?range=1d&interval=5m&_t=${ts}`, { cache: "no-store" }),
+        const [chartRes, divRes] = await Promise.all([
+          fetch(`${PROXY_URL}${encodeURIComponent(sym)}?range=${cfg.range}&interval=${cfg.interval}&_t=${ts}`, { cache: "no-store" }),
           fetch(`${PROXY_URL}${encodeURIComponent(sym)}?range=5y&interval=1mo&_t=${ts}`, { cache: "no-store" })
         ]);
 
-        const intradayJson = await intradayRes.json();
+        const chartJson = await chartRes.json();
         const divJson = await divRes.json();
 
-        const intraResult = intradayJson.chart?.result?.[0];
-        if (!intraResult) throw new Error("Not found");
+        const chartResult = chartJson.chart?.result?.[0];
+        if (!chartResult) throw new Error("Not found");
 
-        const meta = intraResult.meta;
+        const meta = chartResult.meta;
         const price = meta.regularMarketPrice ?? meta.previousClose ?? 0;
         const prev = meta.chartPreviousClose ?? meta.previousClose ?? price;
         const diff = price - prev;
         const pct = prev ? (diff / prev) * 100 : 0;
 
-        // Parse 5-minute intraday bars
-        const timestamps = intraResult.timestamp || [];
-        const closes = intraResult.indicators?.quote?.[0]?.close || [];
-        const points = [];
-        for (let i = 0; i < timestamps.length; i++) {
-          if (closes[i] !== null && closes[i] !== undefined) {
-            points.push({
-              price: closes[i],
-              time: new Date(timestamps[i] * 1000).toLocaleTimeString("en-SG", {
-                hour: "2-digit", minute: "2-digit", hour12: false
-              })
-            });
-          }
-        }
+        const points = parsePoints(chartResult, tf);
 
         // Parse dividend history from 5y response
         const divResult = divJson.chart?.result?.[0];
@@ -245,6 +319,8 @@
           currency: meta.currency || "SGD",
           price: price.toFixed(3),
           prevClose: prev,
+          chartPrev: prev,
+          chartIsUp: diff >= 0,
           diff: diff.toFixed(3),
           pct: pct.toFixed(2),
           isUp: diff >= 0,
@@ -283,7 +359,11 @@
         }
         const cls = d.isUp ? "up" : "down";
         const sign = d.isUp ? "+" : "";
-        const chartHtml = buildIntradaySvg(d.points, d.prevClose, d.isUp);
+        const activeTf = selectedTf[sym] || "1D";
+        const tfButtons = Object.keys(TIMEFRAMES)
+          .map((tf) => `<button class="tf-btn ${tf === activeTf ? "active" : ""}" onclick="setTimeframe('${sym}', '${tf}')">${tf}</button>`)
+          .join("");
+        const chartHtml = buildIntradaySvg(d.points, d.chartPrev ?? d.prevClose, d.chartIsUp ?? d.isUp);
         const divHtml = d.divs.length
           ? d.divs.map((x) => `<div class="div-row"><span>${x.date}</span><span>${d.currency} ${x.amount}</span></div>`).join("")
           : `<div class="empty">No cash dividends recorded in the last 5 years (e.g. accumulating ETF).</div>`;
@@ -300,7 +380,10 @@
                 <div class="change ${cls}">${sign}${d.diff} (${sign}${d.pct}%)</div>
               </div>
             </div>
-            <div class="chart-wrap">${chartHtml}</div>
+            <div class="chart-wrap">
+              <div class="tf-bar">${tfButtons}</div>
+              ${chartHtml}
+            </div>
             <div class="actions">
               <button class="btn-sm" onclick="toggleDiv('${sym}')">Dividends (${d.divs.length}) ▾</button>
               <button class="btn-sm btn-del" onclick="removeTicker('${sym}')">Remove</button>
