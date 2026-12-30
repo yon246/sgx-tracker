@@ -1,4 +1,4 @@
-const CACHE = "sgx-pwa-v3";
+const CACHE = "sgx-pwa-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
